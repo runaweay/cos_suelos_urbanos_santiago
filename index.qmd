@@ -12,6 +12,7 @@ format:
     code-fold: true
     code-summary: "Ver código"
 bibliography: scripts/referencias.bib
+csl: scripts/apa.csl   #estilo APA 7 para todas las referencias
 ---
 
 Los suelos de las áreas verdes urbanas pueden almacenar tanto o más carbono orgánico (COS) que muchos ecosistemas naturales [@edmondson2012]. Pero Santiago no se calienta de forma homogénea, pues las diferencias de temperatura entre sectores de la ciudad pueden alcanzar 9,2 °C [@henriquez2020]. Si el calor acelera la actividad de los microorganismos del suelo, las áreas verdes de las zonas más cálidas podrían estar perdiendo parte de ese carbono como CO~2~ [@vasenev2021]. Este informe explora esa idea con datos simulados a partir de mi proyecto de tesis doctoral, mientras se prepara el muestreo de terreno.
