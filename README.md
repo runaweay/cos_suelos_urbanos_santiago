@@ -60,7 +60,7 @@ cos_suelos_urbanos_santiago/
 │   ├── funciones.R                   #validar_suelos() function
 │   └── referencias.bib               #report bibliography
 ├── figuras/            #exploratory figures from 02_eda.R
-├── imagenes/           #photos used in the report
+├── imagenes/           #photo and NDVI map used in the report
 ├── docs/               #rendered website (GitHub Pages)
 ├── renv/, renv.lock    #package versions
 └── LICENSE             #MIT (code); data and figures under CC BY 4.0
