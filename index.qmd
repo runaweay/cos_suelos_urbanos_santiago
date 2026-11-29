@@ -74,6 +74,13 @@ suelo <- suelo |>
 sup  <- suelo |> filter(profundidad_cm == "0-10")    #capa superficial
 prof <- suelo |> filter(profundidad_cm == "10-20")   #capa profunda
 
+#n_grupo(): cuántos sitios con dato de COS hay en cada grupo, para mostrar el n en las figuras
+#entrada: una tabla y la columna de grupo. Salida: vector con el n, nombrado por grupo.
+n_grupo <- function(datos, grupo) {
+  n <- datos |> filter(!is.na(cos_pct)) |> count({{ grupo }})
+  setNames(n$n, as.character(n[[1]]))
+}
+
 #paleta okabe-ito (apta para daltonismo) y tema común a todas las figuras
 col_manejo  <- c("Bueno" = "#009E73", "Deficiente" = "#D55E00")                  #verde/bermellón
 col_textura <- c("Gruesa" = "#E69F00", "Media" = "#CC79A7", "Fina" = "#0072B2")  #arena/intermedia/arcilla
@@ -148,8 +155,8 @@ ggplot(sup, aes(x = quintil_icu, y = cos_pct)) +
                   inherit.aes = FALSE, size = 0.8, linewidth = 1.2) +
   scale_colour_viridis_d(option = "inferno", begin = 0.15, end = 0.8,
                          guide = "none") +
-  scale_x_discrete(labels = c("Q1\n(más fresco)", "Q2", "Q3", "Q4",
-                              "Q5\n(más cálido)")) +
+  scale_x_discrete(labels = paste0(c("Q1 (más fresco)", "Q2", "Q3", "Q4", "Q5 (más cálido)"),
+                                   "\nn = ", n_grupo(sup, quintil_icu)[paste0("Q", 1:5)])) +
   labs(caption = credito,
        title = "El carbono disminuye en las zonas más cálidas",
        x = "Quintil de temperatura superficial de verano",
@@ -179,6 +186,7 @@ ggplot(sup, aes(x = cobertura, y = cos_pct, fill = manejo)) +
                                              dodge.width = 0.75),
              alpha = 0.5, size = 1.6, na.rm = TRUE) +
   scale_fill_manual(values = col_manejo) +
+  scale_x_discrete(labels = function(x) paste0(x, "\n(n = ", n_grupo(sup, cobertura)[x], ")")) +
   labs(caption = credito,
        title = "Un buen manejo se asocia a más carbono en todas las coberturas",
        x = NULL, y = "COS 0-10 cm (%)",
@@ -201,6 +209,7 @@ ggplot(prof, aes(x = cobertura, y = cos_pct, fill = manejo)) +
                                              dodge.width = 0.75),
              alpha = 0.5, size = 1.6, na.rm = TRUE) +
   scale_fill_manual(values = col_manejo) +
+  scale_x_discrete(labels = function(x) paste0(x, "\n(n = ", n_grupo(prof, cobertura)[x], ")")) +
   labs(caption = credito,
        title = "En profundidad hay menos carbono, pero el patrón se mantiene",
        x = NULL, y = "COS 10-20 cm (%)",
@@ -232,7 +241,8 @@ g_textura <- ggplot(sup, aes(x = lst_verano_c, y = cos_pct, colour = textura)) +
   geom_point(aes(text = paste0(sitio_id, "<br>", cobertura, ", manejo ", tolower(manejo))),
              alpha = 0.6, na.rm = TRUE) +
   geom_smooth(aes(fill = textura), method = "lm", alpha = 0.2, na.rm = TRUE) +
-  facet_wrap(~ textura, labeller = labeller(textura = function(x) paste("Textura", tolower(x)))) +
+  facet_wrap(~ textura, labeller = labeller(textura = function(x) paste0("Textura ", tolower(x),
+                                                                    " (n = ", n_grupo(sup, textura)[x], ")"))) +
   scale_colour_manual(values = col_textura, guide = "none") +
   scale_fill_manual(values = col_textura, guide = "none") +
   scale_x_continuous(limits = xr, expand = c(0, 0)) +
@@ -289,6 +299,7 @@ ggplot(rm_resumen, aes(x = temp_incubacion_c, y = media, colour = humedad)) +
   scale_x_continuous(breaks = c(20, 30, 40)) +
   labs(caption = credito,
        title = "Si hay agua, el calor dispara la respiración",
+       subtitle = paste0("Promedio de ", n_distinct(rm_sitio$sitio_id), " sitios"),
        x = "Temperatura de incubación (°C)",
        y = expression("Respiración microbiana (µg CO"[2]*"-C g"^-1*" h"^-1*")"),
        colour = "Humedad") +
