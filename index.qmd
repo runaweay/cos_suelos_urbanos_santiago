@@ -97,13 +97,13 @@ caida  <- round(100 * (cos_q1 - cos_q5) / cos_q1)
 
 ## Metodología
 
-**Área de estudio** - Gran Santiago, donde la vegetación se distribuye de forma muy desigual, pues el NDVI es bajo en gran parte del área urbana, y las manchas verdes se concentran en parques y en los sectores agrícolas de la periferia (@fig-ndvi). Las áreas verdes del estudio se ubicarán dentro de esta mancha urbana.
+**Área de estudio** - el área de estudio es la Gran Santiago, donde la vegetación se distribuye de forma muy desigual, pues el NDVI es bajo en gran parte del área urbana, y las manchas verdes se concentran en parques y en los sectores agrícolas de la periferia (@fig-ndvi). Las áreas verdes del estudio se ubicarán dentro de esta mancha urbana.
 
 ![NDVI del Gran Santiago a partir de una imagen Sentinel-2 del 11 de febrero de 2026, elaborado en QGIS. Elaboración: \@runaweay.](imagenes/mapa_ndvi_santiago.jpg){#fig-ndvi fig-alt="Mapa del Gran Santiago coloreado según el NDVI, de rojo (sin vegetación) a verde (vegetación densa), con el centro urbano mayormente rojo y manchas verdes en la periferia sur y poniente." width=80%}
 
 **Diseño** - `r n_sitios` áreas verdes de Santiago, estratificadas por tipo de cobertura (parque de césped, borde de carretera y bosque urbano), calidad de manejo (bueno y deficiente) y quintil de temperatura superficial de verano (de Q1, el más fresco, a Q5, el más cálido), estimada con imágenes satelitales.
 
-**Variables** - en cada sitio: NDVI y NDMI; compactación (penetrómetro); humedad, temperatura y conductividad eléctrica del suelo (sensor TEROS-12). A 0-10 y 10-20 cm: textura, densidad aparente, fragmentos rocosos, estabilidad de agregados y COS con sus fracciones particulada (COP) y asociada a minerales (COAM). A 0-10 cm: respiración microbiana con MicroResp a 20, 30 y 40 °C y a 30 y 70% CRA.
+**Variables** - en cada sitio, valores de NDVI y NDMI; compactación (penetrómetro); humedad, temperatura y conductividad eléctrica del suelo (sensor TEROS-12); textura, densidad aparente, fragmentos rocosos, estabilidad de agregados y COS con sus fracciones particulada (COP) y asociada a minerales (COAM) (0-10 y 10-20 cm); y respiración microbiana con MicroResp a 20, 30 y 40 °C y a 30 y 70% CRA (0-10 cm).
 
 ![Muestreo de suelo en un área verde de Santiago, realizado en un estudio anterior. Foto: \@runaweay.](imagenes/muestreo_area_verde.jpg){fig-alt="Cuchillo de suelo con escala en centímetros clavado en un hoyo abierto en un césped, con raíces y suelo oscuro." width=60%}
 
