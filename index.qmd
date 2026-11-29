@@ -14,7 +14,7 @@ format:
 bibliography: scripts/referencias.bib
 ---
 
-Los suelos de las áreas verdes urbanas pueden almacenar tanto o más carbono orgánico (COS) que muchos ecosistemas naturales [@edmondson2012]. Pero Santiago no se calienta de forma homogénea: las diferencias de temperatura entre sectores de la ciudad pueden alcanzar 9,2 °C [@henriquez2020]. Si el calor acelera la actividad de los microorganismos del suelo, las áreas verdes de las zonas más cálidas podrían estar perdiendo parte de ese carbono como CO~2~ [@vasenev2021]. Este informe explora esa idea con datos simulados a partir de mi proyecto de tesis doctoral, mientras se prepara el muestreo de terreno.
+Los suelos de las áreas verdes urbanas pueden almacenar tanto o más carbono orgánico (COS) que muchos ecosistemas naturales [@edmondson2012]. Pero Santiago no se calienta de forma homogénea, pues las diferencias de temperatura entre sectores de la ciudad pueden alcanzar 9,2 °C [@henriquez2020]. Si el calor acelera la actividad de los microorganismos del suelo, las áreas verdes de las zonas más cálidas podrían estar perdiendo parte de ese carbono como CO~2~ [@vasenev2021]. Este informe explora esa idea con datos simulados a partir de mi proyecto de tesis doctoral, mientras se prepara el muestreo de terreno.
 
 ::: {.callout-warning}
 ## Datos simulados
@@ -44,19 +44,19 @@ Las áreas verdes ubicadas en las zonas más cálidas de Santiago guardan menos 
 library(tidyverse)
 library(plotly)
 
-#Tabla procesada (creada por scripts/02_eda.R): una fila = sitio x profundidad
+#tabla procesada (creada por scripts/02_eda.R): una fila = sitio x profundidad
 suelo <- read_csv("datos/procesados/suelo_analisis.csv")
 #Respiración: tabla cruda, porque se necesitan los NA de cada medición
 resp  <- read_csv("datos/crudos/suelo_respiracion.csv")
 
-#Parámetro: si cobertura no es "todas", el informe usa solo los sitios de esa cobertura
+#parámetro: si cobertura no es "todas", el informe usa solo los sitios de esa cobertura
 if (params$cobertura != "todas") {
   suelo <- suelo |> filter(tipo_cobertura == params$cobertura)
   resp  <- resp  |> filter(sitio_id %in% suelo$sitio_id)
 }
 n_sitios <- n_distinct(suelo$sitio_id)
 
-#Etiquetas legibles para las figuras
+#etiquetas legibles para las figuras
 suelo <- suelo |>
   mutate(
     quintil_icu = factor(quintil_icu, levels = paste0("Q", 1:5)),
@@ -73,7 +73,7 @@ suelo <- suelo |>
 sup  <- suelo |> filter(profundidad_cm == "0-10")    #capa superficial
 prof <- suelo |> filter(profundidad_cm == "10-20")   #capa profunda
 
-#Paleta Okabe-Ito (apta para daltonismo) y tema común a todas las figuras
+#paleta okabe-ito (apta para daltonismo) y tema común a todas las figuras
 col_manejo  <- c("Bueno" = "#009E73", "Deficiente" = "#D55E00")                  #verde/bermellón
 col_textura <- c("Gruesa" = "#E69F00", "Media" = "#CC79A7", "Fina" = "#0072B2")  #arena/intermedia/arcilla
 col_humedad <- c("70 % CRA" = "#56B4E9", "30 % CRA" = "#E69F00")                 #húmedo/seco
@@ -83,7 +83,7 @@ theme_set(theme_minimal(base_size = 13, base_family = "Arial") +
                   panel.grid.minor = element_blank()))
 credito <- "Elaboración: @runaweay"   #autoría en cada figura
 
-#Números citados en el texto
+#números citados en el texto
 cos_q <- sup |>
   group_by(quintil_icu) |>
   summarise(media = mean(cos_pct, na.rm = TRUE),
@@ -96,17 +96,17 @@ caida  <- round(100 * (cos_q1 - cos_q5) / cos_q1)
 
 ## Metodología
 
-**Área de estudio.** Gran Santiago, donde la vegetación se distribuye de forma muy desigual: el NDVI es bajo en gran parte del área urbana, y las manchas verdes se concentran en parques y en los sectores agrícolas de la periferia (@fig-ndvi). Las áreas verdes del estudio se ubicarán dentro de esta mancha urbana.
+**Área de estudio** - Gran Santiago, donde la vegetación se distribuye de forma muy desigual, pues el NDVI es bajo en gran parte del área urbana, y las manchas verdes se concentran en parques y en los sectores agrícolas de la periferia (@fig-ndvi). Las áreas verdes del estudio se ubicarán dentro de esta mancha urbana.
 
 ![NDVI del Gran Santiago a partir de una imagen Sentinel-2 del 11 de febrero de 2026, elaborado en QGIS. Elaboración: \@runaweay.](imagenes/mapa_ndvi_santiago.jpg){#fig-ndvi fig-alt="Mapa del Gran Santiago coloreado según el NDVI, de rojo (sin vegetación) a verde (vegetación densa), con el centro urbano mayormente rojo y manchas verdes en la periferia sur y poniente." width=80%}
 
-**Diseño.** `r n_sitios` áreas verdes de Santiago, estratificadas por tipo de cobertura (parque de césped, borde de carretera y bosque urbano), calidad de manejo (bueno y deficiente) y quintil de temperatura superficial de verano (de Q1, el más fresco, a Q5, el más cálido), estimada con imágenes satelitales.
+**Diseño** - `r n_sitios` áreas verdes de Santiago, estratificadas por tipo de cobertura (parque de césped, borde de carretera y bosque urbano), calidad de manejo (bueno y deficiente) y quintil de temperatura superficial de verano (de Q1, el más fresco, a Q5, el más cálido), estimada con imágenes satelitales.
 
-**Variables.** En cada sitio: NDVI y NDMI; compactación (penetrómetro); humedad, temperatura y conductividad eléctrica del suelo (sensor TEROS-12). A 0-10 y 10-20 cm: textura, densidad aparente, fragmentos rocosos, estabilidad de agregados y COS con sus fracciones particulada (COP) y asociada a minerales (COAM). A 0-10 cm: respiración microbiana con MicroResp a 20, 30 y 40 °C y a 30 y 70% CRA.
+**Variables** - en cada sitio: NDVI y NDMI; compactación (penetrómetro); humedad, temperatura y conductividad eléctrica del suelo (sensor TEROS-12). A 0-10 y 10-20 cm: textura, densidad aparente, fragmentos rocosos, estabilidad de agregados y COS con sus fracciones particulada (COP) y asociada a minerales (COAM). A 0-10 cm: respiración microbiana con MicroResp a 20, 30 y 40 °C y a 30 y 70% CRA.
 
 ![Muestreo de suelo en un área verde de Santiago, realizado en un estudio anterior. Foto: \@runaweay.](imagenes/muestreo_area_verde.jpg){fig-alt="Cuchillo de suelo con escala en centímetros clavado en un hoyo abierto en un césped, con raíces y suelo oscuro." width=60%}
 
-**Datos simulados.** Como el muestreo se hará en primavera-verano 2026-2027, los datos fueron simulados en R con ayuda de Claude (Anthropic) a partir del pedido "puedes ayudarme a crear los datos que necesito, basados en mi proyecto de doctorado? Como aún no hemos ido a terreno, no tengo ningún dato" (traducido del portugués). Se usaron el diseño, las variables y la hipótesis de la tesis, y se incorporaron estos patrones:
+**Datos simulados** - como el muestreo se hará en primavera-verano 2026-2027, los datos fueron simulados en R con ayuda de Claude (Anthropic) a partir del pedido "puedes ayudarme a crear los datos que necesito, basados en mi proyecto de doctorado? Como aún no hemos ido a terreno, no tengo ningún dato" (traducido del portugués). Se usaron el diseño, las variables y la hipótesis de la tesis, y se incorporaron estos patrones:
 
 - el COS disminuye cerca de 8% por cada quintil más cálido;
 - el buen manejo y el bosque urbano aumentan el COS, y el borde de carretera lo disminuye;
@@ -116,7 +116,7 @@ caida  <- round(100 * (cos_q1 - cos_q5) / cos_q1)
 
 Los valores exactos de cada parámetro están en el [diccionario de datos](https://github.com/runaweay/cos_suelos_urbanos_santiago#data-dictionary).
 
-**Control de calidad.** Antes del análisis, la función `validar_suelos()` (`scripts/funciones.R`) revisa que cada sitio y profundidad aparezca una sola vez, que el tipo de cobertura sea una de las tres del diseño y que el COS (0-15%) y la compactación (0-5 MPa) estén en los rangos esperados:
+**Control de calidad** - antes del análisis, la función `validar_suelos()` (`scripts/funciones.R`) revisa que cada sitio y profundidad aparezca una sola vez, que el tipo de cobertura sea una de las tres del diseño y que el COS (0-15%) y la compactación (0-5 MPa) estén en los rangos esperados:
 
 ```{r}
 #| label: validar-datos
@@ -124,7 +124,7 @@ source("scripts/funciones.R")
 datos_ok <- validar_suelos(suelo)
 ```
 
-**Análisis.** Las tablas se unieron por sitio y se resumieron con el tidyverse [@wickham2019]; los datos faltantes se exploraron con naniar [@tierney2023]; la figura interactiva usa plotly [@sievert2020]; y los colores siguen la paleta Okabe-Ito, apta para daltonismo [@okabe2008].
+**Análisis** - las tablas se unieron por sitio y se resumieron con el tidyverse [@wickham2019]; los datos faltantes se exploraron con naniar [@tierney2023]; la figura interactiva usa plotly [@sievert2020]; y los colores siguen la paleta Okabe-Ito, apta para daltonismo [@okabe2008].
 
 ## Resultados
 
