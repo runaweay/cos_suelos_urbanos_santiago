@@ -57,7 +57,7 @@ cos_suelos_urbanos_santiago/
 │   ├── 02_eda.R                      #exploration, missing data and processed table
 │   ├── 03_group_by_nest.qmd          #activity 9: one model per site (Q10)
 │   ├── 04_validacion_diccionario.qmd #activity 10: data dictionary and validation
-│   ├── funciones.R                   #validar_suelos() function
+│   ├── funciones.R                   #validar_suelos() (not numbered: sourced by other files, not run on its own)
 │   └── referencias.bib               #report bibliography
 ├── figuras/            #exploratory figures from 02_eda.R
 ├── imagenes/           #photo and NDVI map used in the report
