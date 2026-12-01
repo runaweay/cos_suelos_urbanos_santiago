@@ -68,3 +68,32 @@ validar_suelos(suelo_mal)
 ```
 
 Con los datos simulados las cuatro revisiones dan OK. Con la copia modificada, las cuatro dan FALLA. Cuando lleguen los datos de terreno y laboratorio, esta función se puede correr antes de cada análisis.
+
+## 4. Validación por fila
+
+`validar_suelos()` dice qué columna tiene problemas, pero no en qué fila están. Para eso, `marcar_filas()` (también en `funciones.R`) revisa las mismas reglas fila por fila y agrega dos columnas: `flag` (TRUE = la fila no cumple alguna regla) y `motivo` (cuáles).
+
+```{r}
+filas_mal <- marcar_filas(suelo_mal)
+sum(filas_mal$flag)   #cuántas filas hay que revisar
+
+filas_mal |>
+  filter(flag) |>
+  select(sitio_id, profundidad_cm, tipo_cobertura, cos_pct, cone_index_mpa,
+         motivo)
+```
+
+La fila repetida aparece dos veces (la original y la copia), porque las dos comparten el mismo ID. Con los datos simulados no hay filas marcadas:
+
+```{r}
+sum(marcar_filas(suelo)$flag)
+```
+
+Las filas marcadas se pueden exportar para revisarlas y corregirlas; después, las correcciones se unen a los datos con un `left_join()` por `sitio_id` y `profundidad_cm`. Este chunk no se ejecuta (`eval: false`), porque los datos simulados no tienen errores:
+
+```{r}
+#| eval: false
+filas_mal |>
+  filter(flag) |>
+  write_csv("../datos/procesados/filas_a_revisar.csv")
+```

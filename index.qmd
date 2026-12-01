@@ -130,7 +130,10 @@ Los valores exactos de cada parámetro están en el [diccionario de datos](https
 #| label: validar-datos
 source("scripts/funciones.R")
 datos_ok <- validar_suelos(suelo)
+n_flag <- sum(marcar_filas(suelo)$flag)   #filas que no cumplen alguna regla
 ```
+
+Además, `marcar_filas()` revisa las mismas reglas fila por fila e indica en qué fila está cada problema y por qué: `r n_flag` de `r nrow(suelo)` filas quedaron marcadas para revisión.
 
 **Análisis** - las tablas se unieron por sitio y se resumieron con el tidyverse [@wickham2019]; los datos faltantes se exploraron con naniar [@tierney2023]; la figura interactiva usa plotly [@sievert2020]; y los colores siguen la paleta Okabe-Ito, apta para daltonismo [@okabe2008].
 
