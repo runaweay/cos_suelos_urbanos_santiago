@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24607816.svg)](https://doi.org/10.5281/zenodo.24607816)
 
-**Author:** Mariana dos Santos Moreno (@runaweay); **Professor:** Prof. Sara Acevedo (@saryace); **License:** MIT (code), CC BY 4.0 (data and figures)
+**Author:** Mariana dos Santos Moreno (@runaweay); **Professor:** Prof. Sara Acevedo (@saryace); **Licenses:** MIT and CC BY 4.0
 
 Final project for the course *Visualización de datos medioambientales con R* (AGP3141-1, PUC Chile), taught by Prof. Sara Acevedo. It is based on my PhD proposal, "Influence of thermal microclimate and physical properties on carbon dynamics in urban soils of Santiago, Chile", and explores whether green areas in the warmest parts of the city store less organic carbon in their soils.
 
