@@ -37,7 +37,8 @@ suelo <- fisica |>
     textura_grupo = case_when(arena_pct >= 55   ~ "gruesa",
                               arcilla_pct >= 30 ~ "fina",
                               TRUE              ~ "media"),
-    textura_grupo = factor(textura_grupo, levels = c("gruesa", "media", "fina")),
+    textura_grupo = factor(textura_grupo,
+                           levels = c("gruesa", "media", "fina")),
     # stock (kg m-2) = C (%) x DA (g cm-3) x H (cm) x (1 - RF) / 10
     stock_cos_kg_m2 = cos_pct * da_g_cm3 * 10 *
       (1 - fragmentos_rocosos_pct / 100) / 10,
@@ -79,7 +80,8 @@ g02 <- suelo |>
   filter(profundidad_cm == "0-10") |>
   ggplot(aes(x = lst_verano_c, y = cos_pct, colour = textura_grupo)) +
   geom_point(alpha = 0.7, na.rm = TRUE) +
-  geom_smooth(aes(fill = textura_grupo), method = "lm", se = TRUE, na.rm = TRUE) +
+  geom_smooth(aes(fill = textura_grupo), method = "lm", se = TRUE,
+              na.rm = TRUE) +
   scale_colour_manual(values = col_textura) +
   scale_fill_manual(values = col_textura, guide = "none") +
   labs(x = "Temperatura superficial en verano (°C)", y = "COS 0-10 cm (%)",
@@ -107,14 +109,16 @@ ggsave("figuras/03_rm_temperatura_humedad.png", g03, width = 10, height = 4)
 miss_var_summary(suelo)
 miss_var_summary(resp)
 
-g04 <- vis_miss(suelo |> select(cone_index_mpa, da_g_cm3, fragmentos_rocosos_pct,
-                                cos_pct, cop_pct, coam_pct, humedad_vol_m3_m3))
+g04 <- vis_miss(suelo |>
+                  select(cone_index_mpa, da_g_cm3, fragmentos_rocosos_pct,
+                         cos_pct, cop_pct, coam_pct, humedad_vol_m3_m3))
 ggsave("figuras/04_na_mapa_suelo.png", g04, width = 13, height = 5)
 
 #La DA falta al azar? Se ve que falta solo con muchos fragmentos rocosos (MAR)
 g05 <- ggplot(suelo, aes(x = fragmentos_rocosos_pct, y = da_g_cm3)) +
   geom_miss_point() +
-  scale_colour_manual(values = c("Missing" = "#D55E00", "Not Missing" = "grey50")) +
+  scale_colour_manual(values = c("Missing" = "#D55E00",
+                                 "Not Missing" = "grey50")) +
   labs(x = "Fragmentos rocosos (%)", y = expression("DA (g cm"^-3*")")) +
   theme_bw()
 ggsave("figuras/05_na_da_fragmentos.png", g05, width = 6, height = 4.5)
