@@ -6,7 +6,7 @@
 
 Final project for the course *Visualización de datos medioambientales con R* (AGP3141-1, PUC Chile), taught by Prof. Sara Acevedo. It is based on my PhD proposal, "Influence of thermal microclimate and physical properties on carbon dynamics in urban soils of Santiago, Chile", and explores whether green areas in the warmest parts of the city store less organic carbon in their soils.
 
-**The data are simulated** and include the patterns expected from the thesis hypothesis, because field sampling has not been carried out yet (it will take place in spring-summer 2026-2027). They were generated with `scripts/01_simular_datos.R`, for practice in the course only.
+⚠️ **The data are simulated** and include the patterns expected from the thesis hypothesis, because field sampling has not been carried out yet (it will take place in spring-summer 2026-2027). They were generated with `scripts/01_simular_datos.R`, for practice in the course only. ⚠️
 
 > To see the results, go to the report (<https://runaweay.github.io/cos_suelos_urbanos_santiago/>).
 > This report (in Spanish) contains the context, the methods, the figures, the conclusions and the references.
