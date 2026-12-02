@@ -111,6 +111,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#mini-diccionario-3-variables" id="toc-mini-diccionario-3-variables" class="nav-link active" data-scroll-target="#mini-diccionario-3-variables">1. Mini diccionario (3 variables)</a></li>
   <li><a href="#función-de-validación" id="toc-función-de-validación" class="nav-link" data-scroll-target="#función-de-validación">2. Función de validación</a></li>
   <li><a href="#prueba-con-errores-introducidos-a-propósito" id="toc-prueba-con-errores-introducidos-a-propósito" class="nav-link" data-scroll-target="#prueba-con-errores-introducidos-a-propósito">3. Prueba con errores introducidos a propósito</a></li>
+  <li><a href="#validación-por-fila" id="toc-validación-por-fila" class="nav-link" data-scroll-target="#validación-por-fila">4. Validación por fila</a></li>
   </ul>
 </nav>
     </div>
@@ -215,54 +216,101 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>La función está en <code>scripts/funciones.R</code>, para usarla también en el informe final (<code>index.qmd</code>) sin copiar el código. El chunk de abajo la lee desde ese archivo y la muestra:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">#funciones.R -----------------------------------------------------------------</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">#Funciones propias del proyecto. Se usan en index.qmd y en</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># scripts/04_validacion_diccionario.qmd (un solo lugar para no duplicar código).</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">#validar_suelos() --------------------------------------------------------------</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co">#Revisa los datos según el diccionario de datos (README):</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># - sitio_id + profundidad_cm: cada combinación aparece una sola vez</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co">#   (un ID repetido duplicaría filas al unir tablas con left_join)</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># - tipo_cobertura: solo parque_cesped, borde_carretera o bosque_urbano, sin NA</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co">#   (es parte del diseño del muestreo, todos los sitios deben tenerla)</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co"># - cos_pct: entre 0 y 15 %, NA permitido (~3 % de muestras perdidas, MCAR)</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co"># - cone_index_mpa: entre 0 y 5 MPa, NA permitido (límite del penetrómetro, MNAR)</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="co">#Entrada: una tabla con una fila por sitio x profundidad y esas columnas.</span></span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co">#Salida: imprime OK o FALLA para cada revisión y devuelve (de forma invisible)</span></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="co"># TRUE si todo está bien y FALSE si algo falla.</span></span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>validar_suelos <span class="ot">&lt;-</span> <span class="cf">function</span>(datos) {</span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="co">#estructural: duplicated() marca las filas cuyo sitio_id + profundidad ya apareció antes</span></span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  id_ok <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">any</span>(<span class="fu">duplicated</span>(datos[, <span class="fu">c</span>(<span class="st">"sitio_id"</span>, <span class="st">"profundidad_cm"</span>)]))</span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  <span class="co">#estructural: %in% da FALSE para un NA o una categoría que no está en el diseño</span></span>
-<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  cobertura_ok <span class="ot">&lt;-</span> <span class="fu">all</span>(datos<span class="sc">$</span>tipo_cobertura <span class="sc">%in%</span></span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>                        <span class="fu">c</span>(<span class="st">"parque_cesped"</span>, <span class="st">"borde_carretera"</span>, <span class="st">"bosque_urbano"</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">#funciones propias del proyecto. Se usan en index.qmd y en</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># scripts/04_validacion_diccionario.qmd (un solo lugar para no duplicar</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># código). Las dos funciones aplican las mismas reglas del diccionario de</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># datos (README):</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># - sitio_id + profundidad_cm: cada combinación aparece una sola vez</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">#   (un ID repetido duplicaría filas al unir tablas con left_join)</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"># - tipo_cobertura: solo parque_cesped, borde_carretera o bosque_urbano, sin NA</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co">#   (es parte del diseño del muestreo, todos los sitios deben tenerla)</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co"># - cos_pct: entre 0 y 15%, NA permitido (~3% de muestras perdidas, MCAR)</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co"># - cone_index_mpa: entre 0 y 5 MPa, NA permitido (límite del penetrómetro,</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co">#   MNAR)</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co">#validar_suelos(): revisión por COLUMNA ----------------------------------------</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="co">#entrada: una tabla con una fila por sitio x profundidad y esas columnas.</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="co">#salida: imprime OK o FALLA para cada revisión y devuelve (de forma invisible)</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="co">#TRUE si todo está bien y FALSE si algo falla.</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>validar_suelos <span class="ot">&lt;-</span> <span class="cf">function</span>(datos) {</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  <span class="co">#estructural: duplicated() marca las filas cuyo sitio_id + profundidad ya</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  <span class="co"># apareció antes</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  id_ok <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">any</span>(<span class="fu">duplicated</span>(datos[, <span class="fu">c</span>(<span class="st">"sitio_id"</span>, <span class="st">"profundidad_cm"</span>)]))</span>
 <span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  <span class="co">#contenido: COS entre 0 y 15 % (na.rm = TRUE ignora los NA, que están permitidos)</span></span>
-<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  cos_ok <span class="ot">&lt;-</span> <span class="fu">all</span>(datos<span class="sc">$</span>cos_pct <span class="sc">&gt;=</span> <span class="dv">0</span> <span class="sc">&amp;</span> datos<span class="sc">$</span>cos_pct <span class="sc">&lt;=</span> <span class="dv">15</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  <span class="co">#contenido: resistencia a la penetración entre 0 y 5 MPa (NA permitido)</span></span>
-<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>  cone_ok <span class="ot">&lt;-</span> <span class="fu">all</span>(datos<span class="sc">$</span>cone_index_mpa <span class="sc">&gt;=</span> <span class="dv">0</span> <span class="sc">&amp;</span> datos<span class="sc">$</span>cone_index_mpa <span class="sc">&lt;=</span> <span class="dv">5</span>,</span>
-<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>                 <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>  <span class="co">#ifelse(): si la revisión dio TRUE escribe "OK"; si dio FALSE (o NA), "FALLA".</span></span>
-<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>  <span class="co">#isTRUE() evita un error cuando la columna no existe y la revisión queda vacía.</span></span>
-<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>  marca <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">ifelse</span>(<span class="fu">isTRUE</span>(x), <span class="st">"OK"</span>, <span class="st">"FALLA"</span>)</span>
-<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"ID único por sitio y profundidad (estructural):"</span>, <span class="fu">marca</span>(id_ok),        <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
-<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"Cobertura válida (estructural):                "</span>, <span class="fu">marca</span>(cobertura_ok), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
-<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"COS 0-15 % (contenido):                        "</span>, <span class="fu">marca</span>(cos_ok),       <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
-<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"Penetrómetro 0-5 MPa (contenido):              "</span>, <span class="fu">marca</span>(cone_ok),      <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
-<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">invisible</span>(<span class="fu">isTRUE</span>(id_ok) <span class="sc">&amp;</span> <span class="fu">isTRUE</span>(cobertura_ok) <span class="sc">&amp;</span> <span class="fu">isTRUE</span>(cos_ok) <span class="sc">&amp;</span> <span class="fu">isTRUE</span>(cone_ok))</span>
-<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  <span class="co">#estructural: %in% da FALSE para un NA o una categoría que no está en el</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  <span class="co"># diseño</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>  cobertura_ok <span class="ot">&lt;-</span> <span class="fu">all</span>(datos<span class="sc">$</span>tipo_cobertura <span class="sc">%in%</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>                        <span class="fu">c</span>(<span class="st">"parque_cesped"</span>, <span class="st">"borde_carretera"</span>, <span class="st">"bosque_urbano"</span>))</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>  <span class="co">#contenido: COS entre 0 y 15% (na.rm = TRUE ignora los NA, que están</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>  <span class="co"># permitidos)</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>  cos_ok <span class="ot">&lt;-</span> <span class="fu">all</span>(datos<span class="sc">$</span>cos_pct <span class="sc">&gt;=</span> <span class="dv">0</span> <span class="sc">&amp;</span> datos<span class="sc">$</span>cos_pct <span class="sc">&lt;=</span> <span class="dv">15</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>  <span class="co">#contenido: resistencia a la penetración entre 0 y 5 MPa (NA permitido)</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>  cone_ok <span class="ot">&lt;-</span> <span class="fu">all</span>(datos<span class="sc">$</span>cone_index_mpa <span class="sc">&gt;=</span> <span class="dv">0</span> <span class="sc">&amp;</span> datos<span class="sc">$</span>cone_index_mpa <span class="sc">&lt;=</span> <span class="dv">5</span>,</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>                 <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>  <span class="co">#ifelse(): si la revisión dio TRUE escribe "OK"; si dio FALSE (o NA),</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>  <span class="co"># "FALLA". isTRUE() evita un error cuando la columna no existe y la</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>  <span class="co"># revisión queda vacía.</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>  marca <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">ifelse</span>(<span class="fu">isTRUE</span>(x), <span class="st">"OK"</span>, <span class="st">"FALLA"</span>)</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"ID único por sitio y profundidad:"</span>, <span class="fu">marca</span>(id_ok),        <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"Cobertura válida:                "</span>, <span class="fu">marca</span>(cobertura_ok), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"COS 0-15%:                       "</span>, <span class="fu">marca</span>(cos_ok),       <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"Penetrómetro 0-5 MPa:            "</span>, <span class="fu">marca</span>(cone_ok),      <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>  <span class="fu">invisible</span>(<span class="fu">isTRUE</span>(id_ok) <span class="sc">&amp;</span> <span class="fu">isTRUE</span>(cobertura_ok) <span class="sc">&amp;</span></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>              <span class="fu">isTRUE</span>(cos_ok) <span class="sc">&amp;</span> <span class="fu">isTRUE</span>(cone_ok))</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a><span class="co">#marcar_filas(): revisión por FILA ---------------------------------------------</span></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a><span class="co">#validar_suelos() dice QUÉ columna tiene problemas; marcar_filas() dice en QUÉ</span></span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a><span class="co"># fila están y POR QUÉ, para poder revisarlas (incluso a mano) y corregirlas.</span></span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a><span class="co">#entrada: la misma tabla de validar_suelos().</span></span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a><span class="co">#salida: la tabla con dos columnas nuevas:</span></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a><span class="co"># - flag: TRUE = la fila NO cumple alguna regla (hay que revisarla);</span></span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a><span class="co">#   FALSE = la fila está bien. Ojo: TRUE marca el problema, no lo bueno.</span></span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a><span class="co"># - motivo: las reglas que no cumple, separadas por "; " ("ok" si ninguna).</span></span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a><span class="co">#sum(tabla$flag) cuenta cuántas filas hay que revisar (cada TRUE vale 1).</span></span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a>marcar_filas <span class="ot">&lt;-</span> <span class="cf">function</span>(datos) {</span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a>  <span class="co">#cada regla da TRUE cuando la fila NO cumple; por eso se usa ! (negación)</span></span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a>  <span class="co">#fromLast = TRUE marca también la primera aparición del ID repetido</span></span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a>  claves    <span class="ot">&lt;-</span> datos[, <span class="fu">c</span>(<span class="st">"sitio_id"</span>, <span class="st">"profundidad_cm"</span>)]</span>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a>  id_malo   <span class="ot">&lt;-</span> <span class="fu">duplicated</span>(claves) <span class="sc">|</span> <span class="fu">duplicated</span>(claves, <span class="at">fromLast =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a>  cobertura_mala <span class="ot">&lt;-</span> <span class="sc">!</span>(datos<span class="sc">$</span>tipo_cobertura <span class="sc">%in%</span></span>
+<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a>                        <span class="fu">c</span>(<span class="st">"parque_cesped"</span>, <span class="st">"borde_carretera"</span>, <span class="st">"bosque_urbano"</span>))</span>
+<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a>  <span class="co">#los NA están permitidos: solo se marca un valor que existe y sale del rango</span></span>
+<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a>  cos_malo  <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">is.na</span>(datos<span class="sc">$</span>cos_pct) <span class="sc">&amp;</span></span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a>    <span class="sc">!</span>(datos<span class="sc">$</span>cos_pct <span class="sc">&gt;=</span> <span class="dv">0</span> <span class="sc">&amp;</span> datos<span class="sc">$</span>cos_pct <span class="sc">&lt;=</span> <span class="dv">15</span>)</span>
+<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a>  cone_malo <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">is.na</span>(datos<span class="sc">$</span>cone_index_mpa) <span class="sc">&amp;</span></span>
+<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a>    <span class="sc">!</span>(datos<span class="sc">$</span>cone_index_mpa <span class="sc">&gt;=</span> <span class="dv">0</span> <span class="sc">&amp;</span> datos<span class="sc">$</span>cone_index_mpa <span class="sc">&lt;=</span> <span class="dv">5</span>)</span>
+<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a>  <span class="co">#ifelse(): si la regla falla escribe el motivo; si no, deja NA</span></span>
+<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a>  motivos <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="fu">ifelse</span>(id_malo, <span class="st">"ID repetido"</span>, <span class="cn">NA</span>),</span>
+<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">ifelse</span>(cobertura_mala, <span class="st">"cobertura no válida"</span>, <span class="cn">NA</span>),</span>
+<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">ifelse</span>(cos_malo, <span class="st">"COS fuera de 0-15%"</span>, <span class="cn">NA</span>),</span>
+<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">ifelse</span>(cone_malo, <span class="st">"penetrómetro fuera de 0-5 MPa"</span>, <span class="cn">NA</span>))</span>
+<span id="cb3-79"><a href="#cb3-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-80"><a href="#cb3-80" aria-hidden="true" tabindex="-1"></a>  datos<span class="sc">$</span>flag <span class="ot">&lt;-</span> id_malo <span class="sc">|</span> cobertura_mala <span class="sc">|</span> cos_malo <span class="sc">|</span> cone_malo</span>
+<span id="cb3-81"><a href="#cb3-81" aria-hidden="true" tabindex="-1"></a>  <span class="co">#apply() recorre cada fila y une los motivos que no son NA</span></span>
+<span id="cb3-82"><a href="#cb3-82" aria-hidden="true" tabindex="-1"></a>  datos<span class="sc">$</span>motivo <span class="ot">&lt;-</span> <span class="fu">apply</span>(motivos, <span class="dv">1</span>, <span class="cf">function</span>(m) {</span>
+<span id="cb3-83"><a href="#cb3-83" aria-hidden="true" tabindex="-1"></a>    m <span class="ot">&lt;-</span> m[<span class="sc">!</span><span class="fu">is.na</span>(m)]</span>
+<span id="cb3-84"><a href="#cb3-84" aria-hidden="true" tabindex="-1"></a>    <span class="co">#ifelse(): sin motivos la fila queda "ok"</span></span>
+<span id="cb3-85"><a href="#cb3-85" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ifelse</span>(<span class="fu">length</span>(m) <span class="sc">==</span> <span class="dv">0</span>, <span class="st">"ok"</span>, <span class="fu">paste</span>(m, <span class="at">collapse =</span> <span class="st">"; "</span>))</span>
+<span id="cb3-86"><a href="#cb3-86" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb3-87"><a href="#cb3-87" aria-hidden="true" tabindex="-1"></a>  datos</span>
+<span id="cb3-88"><a href="#cb3-88" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">validar_suelos</span>(suelo)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>ID único por sitio y profundidad (estructural): OK 
-Cobertura válida (estructural):                 OK 
-COS 0-15 % (contenido):                         OK 
-Penetrómetro 0-5 MPa (contenido):               OK </code></pre>
+<pre><code>ID único por sitio y profundidad: OK 
+Cobertura válida:                 OK 
+COS 0-15%:                        OK 
+Penetrómetro 0-5 MPa:             OK </code></pre>
 </div>
 </div>
 </section>
@@ -278,13 +326,51 @@ Penetrómetro 0-5 MPa (contenido):               OK </code></pre>
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="fu">validar_suelos</span>(suelo_mal)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>ID único por sitio y profundidad (estructural): FALLA 
-Cobertura válida (estructural):                 FALLA 
-COS 0-15 % (contenido):                         FALLA 
-Penetrómetro 0-5 MPa (contenido):               FALLA </code></pre>
+<pre><code>ID único por sitio y profundidad: FALLA 
+Cobertura válida:                 FALLA 
+COS 0-15%:                        FALLA 
+Penetrómetro 0-5 MPa:             FALLA </code></pre>
 </div>
 </div>
 <p>Con los datos simulados las cuatro revisiones dan OK. Con la copia modificada, las cuatro dan FALLA. Cuando lleguen los datos de terreno y laboratorio, esta función se puede correr antes de cada análisis.</p>
+</section>
+<section id="validación-por-fila" class="level2">
+<h2 class="anchored" data-anchor-id="validación-por-fila">4. Validación por fila</h2>
+<p><code>validar_suelos()</code> dice qué columna tiene problemas, pero no en qué fila están. Para eso, <code>marcar_filas()</code> (también en <code>funciones.R</code>) revisa las mismas reglas fila por fila y agrega dos columnas: <code>flag</code> (TRUE = la fila no cumple alguna regla) y <code>motivo</code> (cuáles).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>filas_mal <span class="ot">&lt;-</span> <span class="fu">marcar_filas</span>(suelo_mal)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(filas_mal<span class="sc">$</span>flag)   <span class="co">#cuántas filas hay que revisar</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 5</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>filas_mal <span class="sc">|&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(flag) <span class="sc">|&gt;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(sitio_id, profundidad_cm, tipo_cobertura, cos_pct, cone_index_mpa,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>         motivo)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 6
+  sitio_id profundidad_cm tipo_cobertura  cos_pct cone_index_mpa motivo         
+  &lt;chr&gt;    &lt;chr&gt;          &lt;chr&gt;             &lt;dbl&gt;          &lt;dbl&gt; &lt;chr&gt;          
+1 S001     0-10           bosque_urbano      4.42           1.29 ID repetido    
+2 S002     0-10           plaza              2.35           3.26 cobertura no v…
+3 S003     0-10           parque_cesped     -0.8            2.7  COS fuera de 0…
+4 S004     0-10           borde_carretera    2.28           6.2  penetrómetro f…
+5 S001     0-10           bosque_urbano      4.42           1.29 ID repetido    </code></pre>
+</div>
+</div>
+<p>La fila repetida aparece dos veces (la original y la copia), porque las dos comparten el mismo ID. Con los datos simulados no hay filas marcadas:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">marcar_filas</span>(suelo)<span class="sc">$</span>flag)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0</code></pre>
+</div>
+</div>
+<p>Las filas marcadas se pueden exportar para revisarlas y corregirlas; después, las correcciones se unen a los datos con un <code>left_join()</code> por <code>sitio_id</code> y <code>profundidad_cm</code>. Este chunk no se ejecuta (<code>eval: false</code>), porque los datos simulados no tienen errores:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>filas_mal <span class="sc">|&gt;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(flag) <span class="sc">|&gt;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write_csv</span>(<span class="st">"../datos/procesados/filas_a_revisar.csv"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 
 
 </section>

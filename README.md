@@ -60,7 +60,7 @@ cos_suelos_urbanos_santiago/
 │   ├── funciones.R                   #validar_suelos() and marcar_filas() (not numbered: sourced by other files, not run on its own)
 │   └── referencias.bib               #report bibliography
 ├── figuras/            #exploratory figures from 02_eda.R
-├── imagenes/           #photo and NDVI map used in the report
+├── imagenes/           #photo, NDVI map and thesis figures used in the report
 ├── docs/               #rendered website (GitHub Pages)
 ├── renv/, renv.lock    #package versions
 └── LICENSE             #MIT (code); data and figures under CC BY 4.0
@@ -181,6 +181,7 @@ I used Claude (Anthropic) to write the data simulation script, based on the desi
 
 - Prof. Sara Acevedo, for the course, its materials and examples.
 - Elena Lazo, whose repository [pm25_rm](https://github.com/elenalazo20/pm25_rm) served as a model for the structure.
+- The conceptual diagram and the map of proposed sampling sites in the report come from Prof. Sara Acevedo's FONDECYT project.
 - Okabe-Ito colour palette, colourblind-friendly.
 - R packages: tidyverse, naniar, plotly, broom and renv; report built with Quarto.
 
@@ -192,4 +193,4 @@ Moreno, M. S. (2026). *Influence of urban heat islands on urban soil carbon in S
 
 ## ⚖️ License
 
-The code is released under the [MIT License](LICENSE). The simulated data in `datos/` and the figures are released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): they can be reused with credit to Mariana dos Santos Moreno (@runaweay).
+The code is released under the [MIT License](LICENSE). The simulated data in `datos/` and the figures are released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): they can be reused with credit to Mariana dos Santos Moreno (@runaweay). The two figures from Prof. Sara Acevedo's FONDECYT project (conceptual diagram and proposed sampling sites) are not covered by this license.

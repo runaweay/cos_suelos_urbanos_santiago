@@ -39,6 +39,10 @@ Las áreas verdes ubicadas en las zonas más cálidas de Santiago guardan menos 
 - **IC 95%:** intervalo de confianza del 95%.
 :::
 
+El mecanismo esperado se resume en la @fig-conceptual: el calor estimula la actividad microbiana y las emisiones de CO~2~, y los suelos de textura fina protegerían mejor el carbono, porque una mayor parte queda asociada a los minerales (COAM).
+
+![Diagramas conceptuales del efecto de la temperatura y la textura del suelo sobre las emisiones de CO~2~, destacando el papel del COAM. Fuente: proyecto FONDECYT de la Prof. Sara Acevedo.](imagenes/diagrama_temperatura_textura_co2.png){#fig-conceptual fig-alt="A la izquierda, un parque urbano bajo una grilla de temperaturas, donde las celdas más cálidas emiten más CO2. A la derecha, dos suelos: el de textura gruesa libera una flecha de CO2 grande y el de textura fina una más pequeña, con más carbono asociado a minerales (COAM)." width=80%}
+
 ```{r}
 #| label: preparar-datos
 #| echo: false
@@ -109,6 +113,10 @@ caida  <- round(100 * (cos_q1 - cos_q5) / cos_q1)
 ![NDVI del Gran Santiago a partir de una imagen Sentinel-2 del 11 de febrero de 2026, elaborado en QGIS. Elaboración: \@runaweay.](imagenes/mapa_ndvi_santiago.jpg){#fig-ndvi fig-alt="Mapa del Gran Santiago coloreado según el NDVI, de rojo (sin vegetación) a verde (vegetación densa), con el centro urbano mayormente rojo y manchas verdes en la periferia sur y poniente." width=80%}
 
 **Diseño** - `r n_sitios` áreas verdes de Santiago, estratificadas por tipo de cobertura (parque de césped, borde de carretera y bosque urbano), calidad de manejo (bueno y deficiente) y quintil de temperatura superficial de verano (de Q1, el más fresco, a Q5, el más cálido), estimada con imágenes satelitales.
+
+Los sitios propuestos para el muestreo se muestran en la @fig-sitios. Los datos simulados de este informe no corresponden a estos sitios, porque sus coordenadas son aleatorias.
+
+![Sitios de muestreo propuestos (n = 120), seleccionados por muestreo aleatorio estratificado por tipo de área verde, manejo y quintil de temperatura superficial (verano 2024). Fuente: proyecto FONDECYT de la Prof. Sara Acevedo.](imagenes/sitios_muestreo_propuestos.png){#fig-sitios fig-alt="Dos mapas de Santiago. A la izquierda, los 120 sitios propuestos, con símbolos según el tipo de área verde y colores según la calidad de manejo. A la derecha, los mismos sitios sobre los quintiles de temperatura superficial de verano, más cálidos en el centro de la ciudad."}
 
 **Variables** - en cada sitio, valores de NDVI y NDMI; compactación (penetrómetro); humedad, temperatura y conductividad eléctrica del suelo (sensor TEROS-12); textura, densidad aparente, fragmentos rocosos, estabilidad de agregados y COS con sus fracciones particulada (COP) y asociada a minerales (COAM) (0-10 y 10-20 cm); y respiración microbiana con MicroResp a 20, 30 y 40 °C y a 30 y 70% CRA (0-10 cm).
 
